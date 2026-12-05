@@ -123,7 +123,7 @@ _all-text: test debug-test
 
 leak:
 	$(MAKE) BUILD=debug
-	$(ASAN_RUN_PREFIX) $(DEBUG_EXE)
+	$(ASAN_RUN_PREFIX) $(DEBUG_EXE) p4-captures/day-in-the-life.pcap
 
 leak-test:
 	$(MAKE) BUILD=debug-test
