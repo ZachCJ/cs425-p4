@@ -5,19 +5,19 @@ BUILD ?= test
 
 # Use native commands on Windows and POSIX commands elsewhere.
 ifeq ($(OS),Windows_NT)
-MKDIR_P := powershell.exe -NoProfile -Command "& { param($$p) [void][System.IO.Directory]::CreateDirectory($$p) }"
-RM := del /q
-RMDIR := rmdir /s /q
-ASAN_RUN_PREFIX :=
-DEBUG_EXE := .\build\debug\myapp_d
-DEBUG_TEST_EXE := .\build\debug-test\myapp_td
+  MKDIR_P := powershell.exe -NoProfile -Command "& { param($$p) [void][System.IO.Directory]::CreateDirectory($$p) }"
+  RM := del /q
+  RMDIR := rmdir /s /q
+  ASAN_RUN_PREFIX :=
+  DEBUG_EXE := .\build\debug\myapp_d
+  DEBUG_TEST_EXE := .\build\debug-test\myapp_td
 else
-MKDIR_P := mkdir -p
-RM := rm -f
-RMDIR := rm -rf
-ASAN_RUN_PREFIX := ASAN_OPTIONS=detect_leaks=1
-DEBUG_EXE := ./build/debug/$(APP_NAME)_d
-DEBUG_TEST_EXE := ./build/debug-test/$(APP_NAME)_td
+  MKDIR_P := mkdir -p
+  RM := rm -f
+  RMDIR := rm -rf
+  ASAN_RUN_PREFIX := ASAN_OPTIONS=detect_leaks=1
+  DEBUG_EXE := ./build/debug/$(APP_NAME)_d
+  DEBUG_TEST_EXE := ./build/debug-test/$(APP_NAME)_td
 endif
 
 # Set the directories for build and source files

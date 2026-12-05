@@ -5,6 +5,29 @@
 #include "harness/unity.h"
 #include "../src/lab.h"
 
+// ANSI Color Formatting Escape Codes
+#define RED     "\x1b[31m"
+#define GREEN   "\x1b[32m"
+#define YELLOW  "\x1b[33m"
+#define BLUE    "\x1b[34m"
+#define MAGENTA "\x1b[35m"
+#define CYAN    "\x1b[36m"
+
+//Bold Color Variants
+#define BOLD_RED     "\033[1;31m"
+#define BOLD_GREEN   "\033[1;32m"
+#define BOLD_YELLOW  "\033[1;33m"
+#define BOLD_BLUE    "\033[1;34m"
+#define BOLD_MAGENTA "\033[1;35m"
+#define BOLD_CYAN    "\033[1;36m"
+
+//Reset Color and Text Attributes
+#define RESET   "\x1b[0m"
+
+/* =========================================================================
+ * Test Helpers
+ * ========================================================================= */
+
 static void write_be16(uint8_t *dst, uint16_t val)
 {
     dst[0] = (uint8_t)(val >> 8);
@@ -142,7 +165,10 @@ static size_t build_eth_ipv4_udp(uint8_t *frame, uint8_t ihl, uint16_t udp_len,
     return frame_len;
 }
 
-void setUp(void) {}
+void setUp(void) {
+    printf(BOLD_RED);
+}
+
 void tearDown(void) {}
 
 /* =========================================================================
@@ -188,6 +214,7 @@ static void testPcapLittleAndBigEndianRecords(void)
     TEST_ASSERT_EQUAL_UINT32(4u, rec.captured_length);
     TEST_ASSERT_EQUAL_UINT32(8u, rec.original_length);
     TEST_ASSERT_EQUAL(PCAP_END, pcap_reader_next(&reader, &rec, error, sizeof(error)));
+    printf(BOLD_GREEN);
 }
 
 static void testPcapHeaderAndRecordErrors(void)
@@ -263,6 +290,7 @@ static void testPcapHeaderAndRecordErrors(void)
     TEST_ASSERT_EQUAL(PCAP_OK, pcap_reader_init(&reader, cut_data, sizeof(cut_data), error, sizeof(error)));
     TEST_ASSERT_EQUAL(PCAP_ERROR, pcap_reader_next(&reader, &rec, error, sizeof(error)));
     TEST_ASSERT_NOT_NULL(strstr(error, "record data"));
+    printf(BOLD_GREEN);
 }
 
 /* =========================================================================
@@ -309,6 +337,7 @@ static void testEthernetAndArpParsers(void)
     memcpy(bad_arp, arp_buf, sizeof(bad_arp));
     bad_arp[5] = 16; /* plen != 4 */
     TEST_ASSERT_EQUAL(PARSE_ILLEGAL, parse_arp(bad_arp, sizeof(bad_arp), &arp));
+    printf(BOLD_GREEN);
 }
 
 static void testIpv4TcpUdpParsers(void)
@@ -372,6 +401,7 @@ static void testIpv4TcpUdpParsers(void)
 
     uint8_t bad_udp[8] = {0, 0, 0, 0, 0, 7, 0, 0};
     TEST_ASSERT_EQUAL(PARSE_ILLEGAL, parse_udp(bad_udp, sizeof(bad_udp), &udp));
+    printf(BOLD_GREEN);
 }
 
 static void testChecksumsAndFormatters(void)
@@ -422,6 +452,7 @@ static void testChecksumsAndFormatters(void)
     TEST_ASSERT_EQUAL_STRING("S.", flags);
     format_tcp_flags(0xffu, flags, sizeof(flags));
     TEST_ASSERT_EQUAL_STRING("FSRPUEW.", flags);
+    printf(BOLD_GREEN);
 }
 
 /* =========================================================================
@@ -468,6 +499,7 @@ static void testFlowTableOperations(void)
     flow_table_free(&table);
     TEST_ASSERT_NULL(table.items);
     TEST_ASSERT_EQUAL_UINT(0u, table.count);
+    printf(BOLD_GREEN);
 }
 
 static void testDecodeFrameAllMalformedAndProtocols(void)
@@ -619,6 +651,7 @@ static void testDecodeFrameAllMalformedAndProtocols(void)
     rec.original_length = (uint32_t)udp_len;
     decode_frame(&rec, NULL, line, sizeof(line));
     TEST_ASSERT_EQUAL_STRING("UDP 10.0.0.1:5000 > 10.0.0.2:6000 len=5 cksum=partial", line);
+    printf(BOLD_GREEN);
 }
 
 static void testReportCaptureModesAndErrors(void)
@@ -713,18 +746,30 @@ static void testReportCaptureModesAndErrors(void)
 
     fclose(out);
     fclose(err);
+    printf(BOLD_GREEN);
 }
 
 int main(void)
 {
     UNITY_BEGIN();
+    printf(BOLD_BLUE "------------------------------------------\n" RESET);
+    printf(BOLD_BLUE "P4 Wireshark Pcap Packet Processing Tests:\n" RESET);
+    printf(BOLD_BLUE "------------------------------------------\n" RESET);
     RUN_TEST(testPcapLittleAndBigEndianRecords);
+    printf(RESET);
     RUN_TEST(testPcapHeaderAndRecordErrors);
+    printf(RESET);
     RUN_TEST(testEthernetAndArpParsers);
+    printf(RESET);
     RUN_TEST(testIpv4TcpUdpParsers);
+    printf(RESET);
     RUN_TEST(testChecksumsAndFormatters);
+    printf(RESET);
     RUN_TEST(testFlowTableOperations);
+    printf(RESET);
     RUN_TEST(testDecodeFrameAllMalformedAndProtocols);
+    printf(RESET);
     RUN_TEST(testReportCaptureModesAndErrors);
+    printf(RESET);
     return UNITY_END();
 }

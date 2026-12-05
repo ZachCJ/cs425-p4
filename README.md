@@ -12,7 +12,27 @@ No known parser, formatting, or memory-management bugs remain after refactoring 
 
 ## Experience
 
-TODO: Describe your experience with the project (struggles, breakthroughs, etc.).
+This actually went pretty smoothly for me but a large part of that is probably because I used AI. I took the time to put the [assignment](Assignment.md) into a markdown file. A new strategy I used with this project was having AI give a review of the implementation. Gemini was a harsh critic of copilot's work giving it a 75.5/100 (seen in [gemini review log](antigravity/geminiHydrogenReview.md)). I will say what copilot did was rough after a first glance because it had one very large function it called readPacket (or something similar) that did the whole program run, which didn't meet the modularity and testable criteria which is interesting because it had access to the same Assignment file that gemini did.
+
+Essentially what I gathered this project is mainly about is replicating a use of Wireshark into a command line tool. We are extracting the file and multiple frame headers to parse through traffic information giving an output detailing the protocol, packet information, and relevant protocol parameters like the ethernet type.
+
+I through the files making sure I understood everything that was going on for the most part and how the control flow of the program operated from the command line submission the output. I had a little scare when I saw it saving the headers to
+a struct but then I saw it doing bit shifting to get the actual values of the headers.
+
+A cool addition is that the makefile is able to be ran with powershell I had copilot help me with that addition. It still works with bash which I tested on onyx and will see again once I verify codespaces after writing.
+
+## AI
+
+An odd thing I noticed in main.c after both Copilot and Gemini modified the program is main was surrounded by "#ifndef TEST" which is a odd because it's not really necessary. The kindof error is in the commit: "Post Gemini Review and Changes" in the file "main.c". I removed the macro because it's unecessary redundancy.
+
+Also a weird thing I've noticed with copilot is that is struggles to edit files that it did not make. When I started the
+implementation with it: it deleted files and readded them inorder to start editting it. Antigravity did not have the same issue.
+
+If you want to see my AI logs and documents I had them generate they are under [copilot](copilot/) for my copilot session logs and [antigravity](antigravity/) for my gemini changes. Antigravity is Google's CLI for interacting with Gemini. I used Gemini 4 Hydrogen on high.
+
+I also find it funny that the review that Gemini gave for Copilot mentioned the bad documentation, and the documentation it left in my opinion was not that much better.
+
+Another thing I noticed while writing the Experience section and going through the tasks again is at no point did either model's I used flag that the wireshark section required me to open wireshark so I went back opened up wireshark and verified whether it was correct and it was. The section that Gemini wrote held true to what I saw from wireshark in the screenshot I provided.
 
 ## Design
 
@@ -45,6 +65,8 @@ Implemented via `FlowTable` (`flow_table_init`, `flow_table_record`, `flow_table
 *(Note: Packet and wire-byte totals above were verified directly against `day-in-the-life.pcap` record headers and match the assignment reference `TCP 68.85.2.101:49152 <> 64.233.169.105:80 packets=13 bytes=4403`; open `day-in-the-life.pcap` in Wireshark GUI under Statistics -> Conversations on your desktop to confirm visually.)*
 
 #### 2. Discrepancies and `snaplen.pcap` Frame 15
+
+![Wireshark Frame 15 screenshot](Frame-15-screenshot.png)
 
 - No discrepancies were found between `myapp`'s flow counts/wire-byte totals and the capture's per-record original wire lengths (`original_length`).
 - In `snaplen.pcap`, frame 15 has `captured_length = 96` and `original_length = 1514` (`1460` bytes of TCP payload). Because the capture did not retain all `1514` bytes, `myapp` reports `cksum=partial` instead of attempting to validate uncaptured bytes, while still accounting for the original `1514` wire bytes in the flow summary.

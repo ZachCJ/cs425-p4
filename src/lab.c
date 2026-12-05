@@ -5,6 +5,26 @@
 #include <stdlib.h>
 #include <string.h>
 
+/**
+ * @author Zachary Johnston
+ * @date 12-4-2026
+ * @brief 
+ *  This file contains all of the file parsing and processing relating to the wireshark mimicing functionality.
+ * 
+ * @details 
+ *  The functions are organized by the layer as mentioned in task 2.
+ *  The pcap reader saves the the headers into a struct after it finds them using shifts (it is done using the functions directly below)
+ *  The header parsers fills in the a struct for each Ethernet, ARP, IPv4, TCP and UDP that takes a pointer and a length. It grabs
+ *      the format specific data like "ack" for TCP or the "MAC" for ARP that is saved for later printout. 
+ *  The decoding and reporting uses a flow struct which is a particular element on the table like a TCP packet which is filled through file parsing that 
+ *      is organized through the flow table struct that is also built during the file parsing process after they are decoded.
+ * 
+ * Why the individul functions don't have comment: 
+ *  one there are descriptors in lab.h, and I went through some of the control flow above. The comments I didn't do
+ *  would've gone through the functions utility and what the params are. In most cases that I see it is pretty clear
+ *  based on the naming and reading the code. Plus there are a lot of functions
+ */
+
 static uint16_t read_be16(const uint8_t *data)
 {
     return (uint16_t)(((uint16_t)data[0] << 8) | data[1]);
